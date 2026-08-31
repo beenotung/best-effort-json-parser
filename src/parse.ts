@@ -379,7 +379,11 @@ function parseString(s: string): ParseResult<string> {
 }
 
 function fixEscapedCharacters(s: string): string {
-  return s.replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r')
+  return s
+    .replace(/\\u[0-9a-fA-F]{0,3}$/, '')
+    .replace(/\n/g, '\\n')
+    .replace(/\t/g, '\\t')
+    .replace(/\r/g, '\\r')
 }
 
 parsers["'"] = parseSingleQuoteString

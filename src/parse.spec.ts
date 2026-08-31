@@ -64,6 +64,21 @@ describe('parser TestSuit', function () {
       expect(parse(`"I'm text`)).equals("I'm text")
       expect(parse(`"I\\"m text`)).equals('I"m text')
     })
+
+    it('should parse a string cut off mid unicode escape sequence', function () {
+      expect(parse(`"Caf\\u`)).equals('Caf')
+      expect(parse(`"Caf\\u0`)).equals('Caf')
+      expect(parse(`"Caf\\u00`)).equals('Caf')
+      expect(parse(`"Caf\\u00e`)).equals('Caf')
+      expect(parse(`"Caf\\u00e9`)).equals('Café')
+    })
+
+    it('should parse a string cut off on a lone trailing backslash', function () {
+      // A chunk boundary can also land right after the backslash that starts
+      // any escape sequence, before the escaped character itself has arrived.
+      expect(parse(`"Caf\\`)).equals('Caf')
+      expect(parse(`"say \\"hi\\`)).equals('say "hi')
+    })
   })
 
   context('boolean', () => {
