@@ -342,6 +342,12 @@ function parseNumber(s: string): ParseResult<number | string> {
     if (parsers[c] === parseNumber) {
       continue
     }
+    if (c === 'e' || c === 'E') {
+      const exponent = /^[eE][+-]?\d+/.exec(s.slice(i))
+      if (exponent) {
+        i += exponent[0].length
+      }
+    }
     const num = s.substring(0, i)
     s = s.substring(i)
     return [numToStr(num), s]
