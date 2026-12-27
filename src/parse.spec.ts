@@ -48,6 +48,29 @@ describe('parser TestSuit', function () {
       expect(parse(`-`)).equals(-0)
     })
 
+    it('should parse exponents in incomplete arrays', function () {
+      expect(parse('[1e5, -2.5E+3, 2')).deep.equals([100000, -2500, 2])
+    })
+
+    it('should keep the next key after an exponent', function () {
+      expect(parse('{"a": 1e+24, "b": [1')).deep.equals({ a: 1e24, b: [1] })
+    })
+
+    it('should parse a negative exponent at the end of input', function () {
+      expect(parse('{"a": 2.5e-3')).deep.equals({ a: 0.0025 })
+    })
+
+    it('should parse exponents inside a markdown code block', function () {
+      expect(parse('```json\n{"a": 1e5, "b": 2}\n```')).deep.equals({
+        a: 100000,
+        b: 2,
+      })
+    })
+
+    it('should leave words beginning with e as separate tokens', function () {
+      expect(parse('[2else, email')).deep.equals([2, 'else', 'email'])
+    })
+
     it('should preserve invalid number', function () {
       expect(parse(`1.2.3.4`)).equals('1.2.3.4')
     })
